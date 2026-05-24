@@ -1,0 +1,33 @@
+### Health check
+GET http://localhost:8080/api/health
+
+### Register
+POST http://localhost:8080/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "player001",
+  "email": "player001@example.com",
+  "password": "123456"
+}
+
+### Login
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "player001@example.com",
+  "password": "123456",
+  "remember": true
+}
+
+### Guest login
+POST http://localhost:8080/api/auth/guest
+
+### Current user
+GET http://localhost:8080/api/auth/me
+Authorization: Bearer {{accessToken}}
+
+### Logout
+POST http://localhost:8080/api/auth/logout
+Authorization: Bearer {{accessToken}}
