@@ -1,0 +1,11 @@
+# Optional AI provider configuration.
+# By default, app.ai.mock-mode=true, so the backend returns a rule-based strategy without external calls.
+# To use an OpenAI-compatible chat-completions provider, copy this block into application.yml and set values.
+
+app:
+  ai:
+    mock-mode: false
+    base-url: https://api.openai.com/v1
+    api-key: ${AI_API_KEY:}
+    model: gpt-4o-mini
+    timeout-seconds: 30

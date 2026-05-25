@@ -1,0 +1,11 @@
+### Generate strategy with rule-based mock mode or configured AI provider
+POST http://localhost:8080/api/ai/generate-strategy
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "mode": "generate",
+  "language": "javascript",
+  "prompt": "让工人优先采集最近资源，资源足够后训练士兵，并攻击敌方基地。",
+  "currentCode": "function onTick(game) { }"
+}

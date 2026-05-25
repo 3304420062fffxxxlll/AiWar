@@ -1,6 +1,7 @@
 package com.codewar.arena.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.codewar.arena.dto.strategy.StrategyCreateRequest;
 import com.codewar.arena.dto.strategy.StrategyResponse;
 import com.codewar.arena.dto.strategy.StrategyUpdateRequest;
@@ -17,6 +18,7 @@ import java.util.List;
 @Service
 public class StrategyService {
     private static final int MAX_CODE_LENGTH = 60_000;
+    private static final int MAX_NAME_LENGTH = 80;
 
     private final StrategyMapper strategyMapper;
 
@@ -29,13 +31,18 @@ public class StrategyService {
         ensureRealUser(principal);
         validateCode(request.getCode());
 
+        boolean makeDefault = Boolean.TRUE.equals(request.getIsDefault());
+        if (makeDefault) {
+            clearDefaultStrategies(principal.getId());
+        }
+
         Strategy strategy = new Strategy();
         strategy.setUserId(principal.getId());
         strategy.setName(cleanName(request.getName()));
         strategy.setDescription(cleanNullable(request.getDescription()));
         strategy.setLanguage(cleanLanguage(request.getLanguage()));
         strategy.setCode(request.getCode());
-        strategy.setIsDefault(Boolean.TRUE.equals(request.getIsDefault()));
+        strategy.setIsDefault(makeDefault);
 
         strategyMapper.insert(strategy);
         return toResponse(strategyMapper.selectById(strategy.getId()));
@@ -45,6 +52,7 @@ public class StrategyService {
         ensureRealUser(principal);
         return strategyMapper.selectList(new LambdaQueryWrapper<Strategy>()
                         .eq(Strategy::getUserId, principal.getId())
+                        .orderByDesc(Strategy::getIsDefault)
                         .orderByDesc(Strategy::getUpdatedAt)
                         .orderByDesc(Strategy::getId))
                 .stream()
@@ -56,6 +64,7 @@ public class StrategyService {
         ensureRealUser(principal);
         Strategy strategy = strategyMapper.selectOne(new LambdaQueryWrapper<Strategy>()
                 .eq(Strategy::getUserId, principal.getId())
+                .orderByDesc(Strategy::getIsDefault)
                 .orderByDesc(Strategy::getUpdatedAt)
                 .orderByDesc(Strategy::getId)
                 .last("LIMIT 1"));
@@ -77,14 +86,46 @@ public class StrategyService {
         validateCode(request.getCode());
 
         Strategy strategy = requireOwnedStrategy(principal.getId(), id);
+        boolean makeDefault = Boolean.TRUE.equals(request.getIsDefault());
+        if (makeDefault) {
+            clearDefaultStrategies(principal.getId());
+        }
+
         strategy.setName(cleanName(request.getName()));
         strategy.setDescription(cleanNullable(request.getDescription()));
         strategy.setLanguage(cleanLanguage(request.getLanguage()));
         strategy.setCode(request.getCode());
-        strategy.setIsDefault(Boolean.TRUE.equals(request.getIsDefault()));
+        strategy.setIsDefault(makeDefault);
 
         strategyMapper.updateById(strategy);
         return toResponse(strategyMapper.selectById(id));
+    }
+
+    @Transactional
+    public StrategyResponse setDefault(JwtUserPrincipal principal, Long id) {
+        ensureRealUser(principal);
+        Strategy strategy = requireOwnedStrategy(principal.getId(), id);
+        clearDefaultStrategies(principal.getId());
+        strategy.setIsDefault(true);
+        strategyMapper.updateById(strategy);
+        return toResponse(strategyMapper.selectById(id));
+    }
+
+    @Transactional
+    public StrategyResponse duplicate(JwtUserPrincipal principal, Long id) {
+        ensureRealUser(principal);
+        Strategy source = requireOwnedStrategy(principal.getId(), id);
+
+        Strategy copy = new Strategy();
+        copy.setUserId(principal.getId());
+        copy.setName(makeCopyName(source.getName()));
+        copy.setDescription(source.getDescription());
+        copy.setLanguage(source.getLanguage());
+        copy.setCode(source.getCode());
+        copy.setIsDefault(false);
+
+        strategyMapper.insert(copy);
+        return toResponse(strategyMapper.selectById(copy.getId()));
     }
 
     @Transactional
@@ -103,6 +144,12 @@ public class StrategyService {
             throw new BusinessException("Strategy not found.");
         }
         return strategy;
+    }
+
+    private void clearDefaultStrategies(Long userId) {
+        strategyMapper.update(null, new LambdaUpdateWrapper<Strategy>()
+                .eq(Strategy::getUserId, userId)
+                .set(Strategy::getIsDefault, false));
     }
 
     private void ensureRealUser(JwtUserPrincipal principal) {
@@ -140,6 +187,15 @@ public class StrategyService {
             return "javascript";
         }
         return language.trim().toLowerCase();
+    }
+
+    private String makeCopyName(String originalName) {
+        String base = StringUtils.hasText(originalName) ? originalName.trim() : "Untitled Strategy";
+        String copyName = base + " Copy";
+        if (copyName.length() <= MAX_NAME_LENGTH) {
+            return copyName;
+        }
+        return base.substring(0, Math.max(0, MAX_NAME_LENGTH - 5)).trim() + " Copy";
     }
 
     private StrategyResponse toResponse(Strategy strategy) {

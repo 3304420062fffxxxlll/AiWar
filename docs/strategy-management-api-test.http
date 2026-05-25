@@ -1,0 +1,17 @@
+### Strategy management API additions
+### Replace {{token}} with a valid Bearer token from /api/auth/login.
+
+GET http://localhost:8080/api/strategies
+Authorization: Bearer {{token}}
+
+###
+PATCH http://localhost:8080/api/strategies/1/default
+Authorization: Bearer {{token}}
+
+###
+POST http://localhost:8080/api/strategies/1/duplicate
+Authorization: Bearer {{token}}
+
+###
+DELETE http://localhost:8080/api/strategies/1
+Authorization: Bearer {{token}}

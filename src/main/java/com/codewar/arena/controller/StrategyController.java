@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -54,6 +55,16 @@ public class StrategyController {
                                                 @PathVariable Long id,
                                                 @Valid @RequestBody StrategyUpdateRequest request) {
         return ApiResponse.ok("Strategy updated", strategyService.update(currentUser(authentication), id, request));
+    }
+
+    @PatchMapping("/{id}/default")
+    public ApiResponse<StrategyResponse> setDefault(Authentication authentication, @PathVariable Long id) {
+        return ApiResponse.ok("Default strategy updated", strategyService.setDefault(currentUser(authentication), id));
+    }
+
+    @PostMapping("/{id}/duplicate")
+    public ApiResponse<StrategyResponse> duplicate(Authentication authentication, @PathVariable Long id) {
+        return ApiResponse.ok("Strategy duplicated", strategyService.duplicate(currentUser(authentication), id));
     }
 
     @DeleteMapping("/{id}")
