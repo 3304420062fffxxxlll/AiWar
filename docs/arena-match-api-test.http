@@ -1,0 +1,39 @@
+### Save arena match
+POST http://localhost:8080/api/arena/matches
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "blueStrategyName": "Blue default",
+  "redStrategyName": "Red default",
+  "blueCode": "function onTick(game) { }",
+  "redCode": "function onTick(game) { }",
+  "winner": "blue",
+  "endReason": "Red base destroyed.",
+  "totalTicks": 120,
+  "maxTicks": 900,
+  "blueScore": 400,
+  "redScore": 180,
+  "blueEnergy": 60,
+  "redEnergy": 20,
+  "blueBaseHp": 500,
+  "redBaseHp": 0,
+  "blueWorkers": 2,
+  "blueSoldiers": 6,
+  "redWorkers": 1,
+  "redSoldiers": 2,
+  "replayJson": "[]",
+  "eventLogJson": "[]"
+}
+
+### List matches
+GET http://localhost:8080/api/arena/matches
+Authorization: Bearer {{token}}
+
+### Get match detail
+GET http://localhost:8080/api/arena/matches/1
+Authorization: Bearer {{token}}
+
+### Delete match
+DELETE http://localhost:8080/api/arena/matches/1
+Authorization: Bearer {{token}}

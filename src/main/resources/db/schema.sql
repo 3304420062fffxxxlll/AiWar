@@ -1,23 +1,29 @@
-CREATE DATABASE IF NOT EXISTS codewar_arena
-  DEFAULT CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-
-USE codewar_arena;
-
-CREATE TABLE IF NOT EXISTS users (
+-- Append this table to your existing schema.sql, or run arena-match-migration.sql manually.
+CREATE TABLE IF NOT EXISTS arena_matches (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
-  username VARCHAR(50) NOT NULL,
-  email VARCHAR(120) NOT NULL,
-  password_hash VARCHAR(255) NOT NULL,
-  role VARCHAR(20) NOT NULL DEFAULT 'USER',
-  status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE',
+  user_id BIGINT NOT NULL,
+  blue_strategy_name VARCHAR(120) NOT NULL,
+  red_strategy_name VARCHAR(120) NOT NULL,
+  blue_code LONGTEXT NOT NULL,
+  red_code LONGTEXT NOT NULL,
+  winner VARCHAR(20) NOT NULL,
+  end_reason VARCHAR(255) NULL,
+  total_ticks INT NOT NULL DEFAULT 0,
+  max_ticks INT NOT NULL DEFAULT 0,
+  blue_score INT NOT NULL DEFAULT 0,
+  red_score INT NOT NULL DEFAULT 0,
+  blue_energy INT NOT NULL DEFAULT 0,
+  red_energy INT NOT NULL DEFAULT 0,
+  blue_base_hp INT NOT NULL DEFAULT 0,
+  red_base_hp INT NOT NULL DEFAULT 0,
+  blue_workers INT NOT NULL DEFAULT 0,
+  blue_soldiers INT NOT NULL DEFAULT 0,
+  red_workers INT NOT NULL DEFAULT 0,
+  red_soldiers INT NOT NULL DEFAULT 0,
+  replay_json LONGTEXT NOT NULL,
+  event_log_json LONGTEXT NOT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  UNIQUE KEY uk_users_email (email),
-  UNIQUE KEY uk_users_username (username),
-  KEY idx_users_role (role),
-  KEY idx_users_status (status)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- Future MVP tables can be added later:
--- strategies, strategy_versions, matches, replays, leaderboard.
+  INDEX idx_arena_matches_user_created (user_id, created_at),
+  CONSTRAINT fk_arena_matches_user_id FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
